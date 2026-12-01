@@ -52,6 +52,21 @@ def number(value, label, minimum=-1e9, maximum=1e9):
     return float(value)
 
 
+def finite_unit(value):
+    """A confidence value usable for selection: a real finite number in [0, 1].
+
+    Missing confidence (``None``), NaN/Infinity, booleans and text markers such
+    as ``"NaN"`` are never valid and resolve to ``None`` so callers can reject
+    the plot instead of silently inventing a probability.
+    """
+    if type(value) is bool or not isinstance(value, (int, float)):
+        return None
+    result = float(value)
+    if not isfinite(result) or not 0.0 <= result <= 1.0:
+        return None
+    return result
+
+
 def string_set(items, label):
     return frozenset(wording(item, label, 100) for item in rows(items, label, 64)) - {''}
 

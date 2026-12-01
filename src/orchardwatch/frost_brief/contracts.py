@@ -103,4 +103,18 @@ def operating_context(submitted):
     if 'minimum_coverage' in submitted:
         minimum_coverage = submitted['minimum_coverage']
         checked['minimum_coverage'] = number(minimum_coverage, 'minimum coverage', 0, 1)
+    if 'confidence_floor' in submitted:
+        checked['confidence_floor'] = number(submitted['confidence_floor'], 'confidence floor', 0, 1)
+    if 'min_confidence' in submitted:
+        checked['min_confidence'] = number(submitted['min_confidence'], 'confidence floor', 0, 1)
+    if 'group_cap' in submitted:
+        group_cap = submitted['group_cap']
+        checked['group_cap'] = 0 if group_cap is False or group_cap == 0 else integer(group_cap, 'maximum per group', 1, 20)
+    if 'crop_group_cap' in submitted and not isinstance(submitted['crop_group_cap'], dict):
+        crop_cap = submitted['crop_group_cap']
+        checked['crop_group_cap'] = 0 if crop_cap is False or crop_cap == 0 else integer(crop_cap, 'maximum per group', 1, 20)
+    if 'group_cap_enabled' in submitted:
+        checked['group_cap_enabled'] = bool(submitted['group_cap_enabled'])
+    if 'crop_group_cap_enabled' in submitted:
+        checked['crop_group_cap_enabled'] = bool(submitted['crop_group_cap_enabled'])
     return checked

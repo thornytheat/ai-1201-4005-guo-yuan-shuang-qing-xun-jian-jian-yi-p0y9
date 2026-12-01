@@ -1,13 +1,13 @@
 from collections import defaultdict
 from ..domain import InputError, fingerprint
 from .contracts import Instruction
-from .outcome import checks_for, issue, ops_check
+from .outcome import checks_for, issue, ops_check, reconcile_probes
 
 
 def finalize(query, ordering, source, frame, explanations, denials):
     if source.station_revision != frame.station_revision:
         raise InputError('handoff state selected a different release')
-    decision = issue(query,ordering)
+    decision = issue(query, ordering)
     if type(decision) is not Instruction:
         raise InputError('issue a structured handoff')
     point = frame.station_revision
@@ -16,6 +16,14 @@ def finalize(query, ordering, source, frame, explanations, denials):
                     'notes':query.intake_alerts, 'exclusions':denials,'retrieval':explanations,'ordering':ordering.risk_summary}
     operational.update(audit_source,reason=ordering.cause,source_quarantine_count=len(source.sensor_alerts))
     operational.update(operational_checks=checks_for(decision),shift_readiness=ops_check(query.patrol_settings,decision.items))
+    reconciliation = reconcile_probes(decision.items, operational['shift_readiness']['next_inspections'])
+    operational['probe_reconciliation'] = reconciliation
+    operational['operational_checks']['probe_reconciliation'] = reconciliation
+    operational['shift_readiness']['probe_reconciliation'] = reconciliation
+    operational['group_policy'] = (ordering.risk_summary or {}).get('group_policy', {})
+    operational['recheck_bounds'] = {'at': query.at,
+                                      'max_recheck_seconds': query.patrol_settings.get('max_recheck_seconds'),
+                                      'deadline_field': 'reading_deadline'}
     return operational,decision.anchor
 
 
